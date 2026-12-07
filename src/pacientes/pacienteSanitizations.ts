@@ -1,42 +1,21 @@
-export function sanitizacaoPaciente(paciente): any {
-    const attributeSanitizations = {
-      cpf: (value) => value.toString().replace(/[^0-9]/g, ''),
-      nome: (value) => value.replace(/[^a-zA-Z-à-ú\s'-]/g, ''),
-      email: (value) => value.trim(),
-      telefone: (value) => value.replace(/[^0-9]/g, ''),
-      endereco: {
-            cep: (value) => value.toString().replace(/[^0-9]/g, ''),
-            rua: (value) => value.replace(/[^a-zA-ZÀ-ú\s]/g, ''),
-            estado: (value) => value.trim(),
-            complemento: (value) => value.replace(/[^a-zA-ZÀ-ú\s]/g, ''),
-            numero: (value) => parseInt(value, 10),
-      },
-    };
- 
-     const pacienteSanitizado = {};
-  
-     for (const key in paciente) {
-           if (paciente.hasOwnProperty(key)) {
-                 const value = paciente[key];
-                 const sanizationRule = attributeSanitizations[key];
-  
-                 if (sanizationRule) {
-                       if (typeof sanizationRule === 'object') {
-                             pacienteSanitizado[key] = {};
-  
-                             for (const subKey in sanizationRule) {
-                                   if (value.hasOwnProperty(subKey)) {
-                                     pacienteSanitizado[key][subKey] = sanizationRule[subKey](value[subKey]);
-                                   }
-                             }
-                       } else {
-                             pacienteSanitizado[key] = sanizationRule(value);
-                       }
-                 } else {
-                       pacienteSanitizado[key] = value;
-                 }
-           }
-     }
-  
-     return pacienteSanitizado;
-   }  
+export function sanitizacaoPaciente (paciente: Record<string, any> = {}): any {
+  const { cpf, nome, email, senha, telefone, possuiPlanoSaude, planosSaude, endereco } = paciente ?? {}
+  return {
+    cpf: cpf?.toString().replace(/[^0-9]/g, ''),
+    nome: typeof nome === 'string' ? nome.replace(/[^a-zA-Z-à-ú\s'-]/g, '') : nome,
+    email: typeof email === 'string' ? email.trim() : email,
+    senha,
+    telefone: typeof telefone === 'string' ? telefone.replace(/[^0-9]/g, '') : telefone,
+    possuiPlanoSaude,
+    planosSaude,
+    endereco: endereco && {
+      cep: endereco.cep?.toString().replace(/[^0-9]/g, ''),
+      rua: typeof endereco.rua === 'string' ? endereco.rua.replace(/[^a-zA-ZÀ-ú\s]/g, '') : endereco.rua,
+      estado: typeof endereco.estado === 'string' ? endereco.estado.trim() : endereco.estado,
+      complemento: typeof endereco.complemento === 'string'
+        ? endereco.complemento.replace(/[^a-zA-ZÀ-ú\s]/g, '')
+        : endereco.complemento,
+      numero: typeof endereco.numero === 'string' ? parseInt(endereco.numero, 10) : endereco.numero
+    }
+  }
+}

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/strict-boolean-expressions */
 import jwt from 'jsonwebtoken'
+import type { RequestHandler } from 'express'
 import { AppError, Status } from '../../error/ErrorHandler.js'
 import { type Role } from '../roles'
 import { access, refresh } from '../tokens.js'
@@ -49,4 +50,12 @@ async function refreshMiddleware () {
   }
 }
 
-export { verificaTokenJWT, refreshMiddleware }
+const exigeTitularPaciente: RequestHandler = (req, res, next) => {
+  if (!req.userId || req.userId !== req.params.id) {
+    res.status(Status.FORBIDDEN).json({ message: 'Não autorizado' })
+    return
+  }
+  next()
+}
+
+export { verificaTokenJWT, refreshMiddleware, exigeTitularPaciente }

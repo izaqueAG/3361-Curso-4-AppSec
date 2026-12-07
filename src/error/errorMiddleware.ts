@@ -8,8 +8,9 @@ export default async (error, req, res, next) => {
     })
   }
 
+  console.error(error)
   return res.status(Status.INTERNAL_SERVER_ERROR).json({
     status: Status.INTERNAL_SERVER_ERROR,
-    message: `Internal server error: ${error.message}`
+    message: 'Erro interno do servidor.'
   })
 }

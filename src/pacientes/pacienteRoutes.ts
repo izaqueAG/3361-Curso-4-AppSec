@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { verificaTokenJWT } from '../auth/middlewares/authMiddlewares.js'
+import { exigeTitularPaciente, verificaTokenJWT } from '../auth/middlewares/authMiddlewares.js'
 
 import multer from 'multer'
 import { Role } from '../auth/roles.js'
@@ -20,20 +20,22 @@ const upload = multer(multerConfig)
 
 export const pacienteRouter = Router()
 
-pacienteRouter.get('/', exibeTodosPacientes)
-pacienteRouter.get('/consulta-por-paciente', consultaPorPaciente)
+pacienteRouter.get('/', verificaTokenJWT(Role.paciente), exibeTodosPacientes)
+pacienteRouter.get('/consulta-por-paciente', verificaTokenJWT(Role.paciente), consultaPorPaciente)
 pacienteRouter.post('/', criarPaciente)
-pacienteRouter.get('/:id', lerPaciente)
-pacienteRouter.get('/:id/consultas', listaConsultasPaciente)
-pacienteRouter.put('/:id', verificaTokenJWT(Role.paciente), atualizarPaciente)
+pacienteRouter.get('/:id', verificaTokenJWT(Role.paciente), exigeTitularPaciente, lerPaciente)
+pacienteRouter.get('/:id/consultas', verificaTokenJWT(Role.paciente), exigeTitularPaciente, listaConsultasPaciente)
+pacienteRouter.put('/:id', verificaTokenJWT(Role.paciente), exigeTitularPaciente, atualizarPaciente)
 pacienteRouter.delete(
   '/:id',
   verificaTokenJWT(Role.paciente),
+  exigeTitularPaciente,
   desativaPaciente
 )
 pacienteRouter.patch(
   '/:id',
   verificaTokenJWT(Role.paciente),
+  exigeTitularPaciente,
   atualizarEnderecoPaciente
 )
 
